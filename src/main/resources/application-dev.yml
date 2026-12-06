@@ -1,0 +1,17 @@
+# Shared development / integration environment.
+# MONGODB_URI is REQUIRED here (no default): startup fails fast if it is not set.
+spring:
+  mongodb:
+    uri: ${MONGODB_URI}
+  data:
+    mongodb:
+      auto-index-creation: true
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.orderplatform: DEBUG

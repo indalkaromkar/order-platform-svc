@@ -1,0 +1,32 @@
+# Production. No defaults for connection details or secrets: the app must fail
+# fast if MONGODB_URI is missing instead of silently talking to localhost.
+spring:
+  mongodb:
+    # No default on purpose: a missing MONGODB_URI must stop the app, not point it at localhost.
+    uri: ${MONGODB_URI:}
+  data:
+    mongodb:
+      auto-index-creation: false  # indexes are created by a reviewed migration, not at startup
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_STRUCTURED_FORMAT:ecs}   # JSON logs for log aggregation
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.orderplatform: ${LOG_LEVEL_APP:INFO}
