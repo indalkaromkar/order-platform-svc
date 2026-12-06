@@ -1,0 +1,175 @@
+### =============================================================================
+### order-platform-svc - every endpoint of the API.
+### Works with the IntelliJ HTTP client and with VS Code REST Client.
+### Start the service first: docker compose up -d mongo && ./mvnw spring-boot:run
+### =============================================================================
+
+@host = http://localhost:8080
+@base = {{host}}/api/v1
+@orderId = ORD-REPLACE-ME
+@version = 0
+
+### Create an order -> 201 + Location
+POST {{base}}/orders
+Content-Type: application/json
+X-Caller-Service: checkout-service
+Idempotency-Key: demo-create-001
+
+{
+  "externalReference": "CART-88231",
+  "currency": "INR",
+  "orderStartDate": "2026-12-06",
+  "orderEndDate": "2026-12-12",
+  "returnCount": 1,
+  "customerDetails": {
+    "customerId": "CUST-1001",
+    "firstName": "Asha",
+    "lastName": "Patil",
+    "email": "asha@example.com",
+    "phone": "+919800000000",
+    "billingAddress": { "line1": "12 MG Road", "city": "Pune", "state": "MH", "postalCode": "411001", "country": "IN" },
+    "shippingAddress": { "line1": "12 MG Road", "city": "Pune", "state": "MH", "postalCode": "411001", "country": "IN" }
+  },
+  "paymentDetails": {
+    "method": "CARD",
+    "status": "CAPTURED",
+    "amount": 4999.00,
+    "currency": "INR",
+    "transactionRef": "TXN-77281",
+    "paymentToken": "tok_abc123",
+    "cardBrand": "VISA",
+    "cardLast4": "4242",
+    "paidAt": "2026-12-05T10:15:00Z"
+  },
+  "items": [
+    {
+      "productId": "P-100",
+      "sku": "TSHIRT-BLK-M",
+      "name": "Cotton T-Shirt",
+      "category": "APPAREL",
+      "quantity": 1,
+      "unitPrice": 4499.00,
+      "discount": 0.00,
+      "tax": 500.00,
+      "exchangeable": true,
+      "returnable": true,
+      "specifications": { "color": "black", "size": "M", "fit": "regular" },
+      "vendorDetails": { "vendorId": "V-9", "vendorName": "Acme Textiles", "vendorSku": "AT-TS-BLK-M" }
+    }
+  ]
+}
+
+### Read the order -> 200 + ETag
+GET {{base}}/orders/{{orderId}}
+X-Caller-Service: storefront
+
+### Search orders -> 200 paged
+GET {{base}}/orders?customerId=CUST-1001&status=CREATED&page=0&size=20&sort=createdAt,desc
+X-Caller-Service: storefront
+
+### Replace the order -> 200
+PUT {{base}}/orders/{{orderId}}
+Content-Type: application/json
+If-Match: "{{version}}"
+
+{
+  "externalReference": "CART-88231",
+  "currency": "INR",
+  "orderStartDate": "2026-12-06",
+  "orderEndDate": "2026-12-12",
+  "returnEndDate": "2026-12-26",
+  "returnCount": 1,
+  "status": "CONFIRMED",
+  "customerDetails": {
+    "customerId": "CUST-1001",
+    "firstName": "Asha",
+    "lastName": "Patil",
+    "email": "asha@example.com",
+    "phone": "+919800000000"
+  },
+  "paymentDetails": {
+    "method": "CARD",
+    "status": "CAPTURED",
+    "amount": 4999.00,
+    "currency": "INR",
+    "transactionRef": "TXN-77281"
+  },
+  "items": [
+    {
+      "itemId": "ITM-1",
+      "productId": "P-100",
+      "sku": "TSHIRT-BLK-M",
+      "name": "Cotton T-Shirt",
+      "category": "APPAREL",
+      "quantity": 1,
+      "unitPrice": 4499.00,
+      "discount": 0.00,
+      "tax": 500.00
+    }
+  ]
+}
+
+### Patch the order -> 200
+PATCH {{base}}/orders/{{orderId}}
+Content-Type: application/merge-patch+json
+If-Match: "{{version}}"
+
+{
+  "customerDetails": { "phone": "+919811111111", "shippingAddress": { "line1": "44 FC Road" } },
+  "paymentDetails": { "status": "CAPTURED" },
+  "items": [ { "itemId": "ITM-1", "specifications": { "size": "L" } } ]
+}
+
+### Preview an exchange -> 200, nothing is persisted
+POST {{base}}/orders/{{orderId}}/exchanges?dryRun=true
+Content-Type: application/json
+
+{
+  "originalItemId": "ITM-1",
+  "quantity": 1,
+  "reasonCode": "SIZE_MISMATCH",
+  "reasonText": "Too tight",
+  "newItem": {
+    "productId": "P-101",
+    "sku": "TSHIRT-BLK-L",
+    "name": "Cotton T-Shirt (L)",
+    "category": "APPAREL",
+    "quantity": 1,
+    "unitPrice": 4799.00,
+    "discount": 0.00,
+    "tax": 540.00,
+    "specifications": { "color": "black", "size": "L", "fit": "regular" },
+    "vendorDetails": { "vendorId": "V-9", "vendorName": "Acme Textiles", "vendorSku": "AT-TS-BLK-L" }
+  },
+  "paymentDetails": { "method": "UPI", "amount": 500.00, "currency": "INR", "transactionRef": "TXN-88001", "paymentToken": "tok_def456" }
+}
+
+### Request an exchange -> 201
+POST {{base}}/orders/{{orderId}}/exchanges
+Content-Type: application/json
+Idempotency-Key: demo-exchange-001
+
+{
+  "originalItemId": "ITM-1",
+  "quantity": 1,
+  "reasonCode": "SIZE_MISMATCH",
+  "reasonText": "Too tight",
+  "newItem": {
+    "productId": "P-101",
+    "sku": "TSHIRT-BLK-L",
+    "name": "Cotton T-Shirt (L)",
+    "category": "APPAREL",
+    "quantity": 1,
+    "unitPrice": 4799.00,
+    "discount": 0.00,
+    "tax": 540.00,
+    "specifications": { "color": "black", "size": "L", "fit": "regular" }
+  },
+  "paymentDetails": { "method": "UPI", "amount": 500.00, "currency": "INR", "transactionRef": "TXN-88001", "paymentToken": "tok_def456" }
+}
+
+### List the exchanges of the order -> 200
+GET {{base}}/orders/{{orderId}}/exchanges
+
+### Health -> 200
+GET {{host}}/actuator/health/readiness

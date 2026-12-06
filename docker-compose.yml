@@ -1,0 +1,40 @@
+# Local infrastructure for order-platform-svc.
+#   docker compose up -d mongo              -> MongoDB only (run the app from your IDE / mvnw)
+#   docker compose --profile app up -d --build  -> MongoDB + the service container (needs a Dockerfile)
+# Variables come from ./.env (see .env.example); every one has a default below.
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: order-platform-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-change-me-locally}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-orderdb}
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  order-service:
+    profiles: ["app"]
+    build: .
+    container_name: order-platform-svc
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      # Inside the compose network the host is the service name "mongo", not localhost.
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-root}:${MONGO_ROOT_PASSWORD:-change-me-locally}@mongo:27017/${MONGO_DB_NAME:-orderdb}?authSource=admin
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+volumes:
+  mongo-data:
