@@ -1,0 +1,31 @@
+# Test profile. The MongoDB connection is injected per test class with
+# @DynamicPropertySource (see EmbeddedMongo) or @ServiceConnection.
+spring:
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/orderdb-test}
+  data:
+    mongodb:
+      auto-index-creation: true
+
+server:
+  port: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.orderplatform: INFO
