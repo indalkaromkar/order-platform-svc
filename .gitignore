@@ -30,6 +30,9 @@ target/
 # Local environment - never commit real credentials
 .env
 
+# Local agent tooling
+.claude/
+
 # IDE
 .idea/
 *.iml
