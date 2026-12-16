@@ -29,6 +29,8 @@ target/
 
 # Local environment - never commit real credentials
 .env
+.env.*
+!.env.example
 
 # Local agent tooling
 .claude/
@@ -50,3 +52,14 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Editors and merge leftovers
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+
+# Runtime leftovers
+*.pid
+*.pid.lock
