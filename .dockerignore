@@ -1,0 +1,10 @@
+target/*
+!target/order-platform-svc-*.jar
+.git
+.gitignore
+.idea
+.vscode
+.env
+docs
+mongo
+*.md

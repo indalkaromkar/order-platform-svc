@@ -22,3 +22,44 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven / build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local environment - never commit real credentials
+.env
+.env.*
+!.env.example
+
+# Local agent tooling
+.claude/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/private/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors and merge leftovers
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+
+# Runtime leftovers
+*.pid
+*.pid.lock

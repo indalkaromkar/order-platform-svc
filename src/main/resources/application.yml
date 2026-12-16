@@ -1,0 +1,74 @@
+# =============================================================================
+# order-platform-svc - common configuration
+# Environment-specific overrides live in application-{local,dev,prod}.yml.
+# Every deployment-specific value is an environment variable with a safe LOCAL
+# default. Prod removes those defaults (see application-prod.yml) so the app
+# fails fast when something is missing.
+# =============================================================================
+spring:
+  application:
+    name: order-platform-svc
+  profiles:
+    default: local              # override with SPRING_PROFILES_ACTIVE=dev|prod
+  threads:
+    virtual:
+      enabled: true             # JDK 21 virtual threads for request handling
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  # --- MongoDB connection -----------------------------------------------------
+  # Single source of truth is MONGODB_URI (works for standalone, replica set and
+  # Atlas / mongodb+srv). Put the database name, authSource, TLS, pool sizing and
+  # timeouts in the URI query string - see .env.example for full examples.
+  # NOTE: Spring Boot 4 moved connection properties from spring.data.mongodb.*
+  # to spring.mongodb.*; verify against the 4.1.3 configuration metadata.
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/orderdb}
+
+  # Spring Data specific (not connection) settings stay under spring.data.mongodb
+  data:
+    mongodb:
+      auto-index-creation: ${MONGODB_AUTO_INDEX_CREATION:false}
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS:health,info,metrics,prometheus}
+  endpoint:
+    health:
+      probes:
+        enabled: true           # /actuator/health/liveness and /readiness
+      show-details: ${MANAGEMENT_HEALTH_DETAILS:never}
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:true}
+    path: /api-docs
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:true}
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.orderplatform: ${LOG_LEVEL_APP:INFO}
+
+# --- Business configuration (bound to OrderProperties, prefix "order") --------
+order:
+  timezone: ${ORDER_TIMEZONE:Asia/Kolkata}
+  id:
+    prefix: ${ORDER_ID_PREFIX:ORD}
+  return:
+    window-days: ${ORDER_RETURN_WINDOW_DAYS:14}                 # default returnEndDate = orderEndDate + N days
+    default-max-count: ${ORDER_RETURN_DEFAULT_MAX_COUNT:1}      # default for returnCount when client omits it
+  exchange:
+    allow-re-exchange: ${ORDER_EXCHANGE_ALLOW_RE_EXCHANGE:false} # may an item received via exchange be exchanged again?
+  payment:
+    strict-amount-match: ${ORDER_PAYMENT_STRICT_AMOUNT_MATCH:true} # paymentDetails.amount must equal computed order total

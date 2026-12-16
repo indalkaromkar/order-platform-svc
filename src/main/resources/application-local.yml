@@ -1,0 +1,23 @@
+# Local developer machine. Run MongoDB with `docker compose up -d mongo`.
+spring:
+  config:
+    # Load ./.env (KEY=VALUE lines) so the app picks up the same values docker compose uses.
+    # "optional:" means the app still starts when .env does not exist.
+    import: optional:file:./.env[.properties]
+  data:
+    mongodb:
+      auto-index-creation: true   # convenient locally; prod creates indexes via migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.orderplatform: DEBUG
+    org.springframework.data.mongodb.core.MongoTemplate: DEBUG   # logs executed queries
