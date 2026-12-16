@@ -144,7 +144,8 @@ Base path `/api/v1`. Errors are RFC 9457 problem documents (`application/problem
 Request headers: `Idempotency-Key` (create and exchange), `If-Match` (replace and patch),
 `X-Caller-Service` (audit), `X-Request-Id` (correlation; generated when absent).
 
-Full reference with request and response bodies: [`docs/API.md`](docs/API.md), machine readable
+Full reference with request and response bodies: [`docs/API.md`](docs/API.md), the path of every
+request through the classes: [`docs/API-FLOW.md`](docs/API-FLOW.md), machine readable
 [`docs/openapi.json`](docs/openapi.json).
 
 ### curl for every endpoint
@@ -284,6 +285,7 @@ record component name.
 | File | Content |
 | --- | --- |
 | [`docs/API.md`](docs/API.md) | Endpoint reference with request and response bodies. |
+| [`docs/API-FLOW.md`](docs/API-FLOW.md) | The API specification and the path of every request through the classes. |
 | [`docs/openapi.json`](docs/openapi.json) | Exported OpenAPI 3.1 document. |
 | [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md) | Every assumption and every deviation from the specification. |
 | [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) | Every dependency, why it is there and the resolved version. |
